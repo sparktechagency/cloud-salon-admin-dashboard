@@ -24,6 +24,7 @@ const PAGE_TITLE_MAP: Record<string, string> = {
   "/transaction": "Transactions History",
   "/disclaimer": "Disclaimer",
   "/faq": "FAQ Management",
+  "/support": "Support Tickets",
   "/pricing": "Pricing",
   "/settings": "Settings",
   "/notifications": "Notifications",

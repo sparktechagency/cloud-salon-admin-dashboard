@@ -21,6 +21,7 @@ import {
     Briefcase,
     FileText,
     FolderTree,
+    Headset,
     HelpCircle,
     LayoutGrid,
     LogOut,
@@ -74,6 +75,7 @@ const menuItems: MenuItem[] = [
     { name: "Transactions", path: "/transaction", icon: FileText, key: "revenue" },
     { name: "Disclaimer", path: "/disclaimer", icon: ShieldCheck, key: "disclaimer" },
     { name: "FAQ", path: "/faq", icon: HelpCircle, key: "faq" },
+    { name: "Support", path: "/support", icon: Headset, key: "support" },
     { name: "Settings", path: "/settings", icon: Settings, key: "settings" },
 ];
 
