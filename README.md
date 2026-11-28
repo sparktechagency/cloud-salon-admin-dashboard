@@ -47,6 +47,19 @@ cd cloud-salon-dashboard
 npm install
 ```
 
+### Environment Variables
+
+Create a `.env.local` file in the root directory based on [`.env.example`](./.env.example):
+
+```bash
+cp .env.example .env.local
+```
+
+```env
+GOOGLE_MAPS_API_KEY=replace_me
+NEXT_PUBLIC_BASE_URL=https://api.example.com
+```
+
 ### Running Locally
 
 ```bash
@@ -79,14 +92,6 @@ src/
 ├── TipTapEditor/        # Custom rich-text editor setup
 └── utils/               # Store, BaseURL, storage, and helper utilities
 ```
-
-## Developer
-
-Built with ❤️ by [**Rahad Ullah**](mailto:rahadullah10@gmail.com)
-
-> "Taking complex ideas from zero to production—building scalable backends and intuitive interfaces that users love."
-
-[![GitHub](https://img.shields.io/badge/GitHub-181717?style=for-the-badge&logo=github&logoColor=white)](https://github.com/Rahad-Ullah) [![Portfolio](https://img.shields.io/badge/Portfolio-FF5722?style=for-the-badge&logo=react&logoColor=white)](https://rahad-ullah.vercel.app/)
 
 ---
 
