@@ -2,50 +2,60 @@
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { SidebarTrigger } from "@/components/ui/sidebar";
+import { useGetMyProfileQuery } from "@/features/profile/profileApi";
 import { Bell } from "lucide-react";
-import { usePathname, useRouter } from "next/navigation";
+import { useRouter } from "next/navigation";
 
-const PAGE_TITLE_MAP: Record<string, string> = {
-  "/": "Dashboard",
-  "/user-management": "User Management",
-  "/customer-management": "Customers",
-  "/customers": "Customers",
-  "/professional-management": "Professionals",
-  "/professionals": "Professionals",
-  "/workspace": "Workspace Bookings",
-  "/all-salon": "Salons",
-  "/salons": "Salons",
-  "/all-services": "Services",
-  "/services": "Services",
-  "/categories": "Categories",
-  "/booking-management": "Service Bookings",
-  "/service-bookings": "Service Bookings",
-  "/service-booking": "Service Bookings",
-  "/transaction": "Transactions History",
-  "/disclaimer": "Disclaimer",
-  "/faq": "FAQ Management",
-  "/support": "Support Tickets",
-  "/pricing": "Pricing",
-  "/settings": "Settings",
-  "/notifications": "Notifications",
+interface ProfileData {
+  firstName?: string;
+  lastName?: string;
+  name?: string;
+  email?: string;
+  image?: string;
+  role?: string;
+}
+
+const formatRole = (role?: string) => {
+  if (!role) return "Admin";
+  return role
+    .replace(/[_-]+/g, " ")
+    .split(" ")
+    .filter(Boolean)
+    .map((word) => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
+    .join(" ");
+};
+
+const getInitials = (profile?: ProfileData, fullName?: string) => {
+  const first = profile?.firstName?.trim();
+  const last = profile?.lastName?.trim();
+  if (first && last) {
+    return `${first.charAt(0)}${last.charAt(0)}`.toUpperCase();
+  }
+  const parts = (fullName || "").trim().split(/\s+/).filter(Boolean);
+  if (parts.length >= 2) {
+    return `${parts[0].charAt(0)}${parts[1].charAt(0)}`.toUpperCase();
+  }
+  return parts[0]?.charAt(0).toUpperCase() || "A";
 };
 
 export default function MyNavbar() {
-  const pathname = usePathname();
   const router = useRouter();
+  const { data: profileResponse, isLoading } = useGetMyProfileQuery({});
 
-  const title =
-    PAGE_TITLE_MAP[pathname] ||
-    (pathname.startsWith("/disclaimer") ? "Disclaimer" : "Dashboard");
+  const profile: ProfileData | undefined = profileResponse?.data;
+  const fullName =
+    [profile?.firstName, profile?.lastName].filter(Boolean).join(" ").trim() ||
+    profile?.name ||
+    profile?.email ||
+    "Admin";
+  const roleLabel = formatRole(profile?.role);
+  const initials = getInitials(profile, fullName);
 
   return (
     <header className="flex h-16 items-center justify-between gap-4 bg-[#E6E6E6] px-6 w-full shrink-0 border-b border-neutral-300/40 select-none">
-      {/* ── Left Side: Sidebar Toggle & Page Title ── */}
-      <div className="flex items-center gap-3">
+      {/* ── Left Side: Sidebar Toggle ── */}
+      <div className="flex items-center">
         <SidebarTrigger className="h-9 w-9 text-neutral-700 hover:bg-black/5" />
-        <h1 className="text-lg font-medium text-[#1E1E1E] tracking-tight">
-          {title}
-        </h1>
       </div>
 
       {/* ── Right Side: Notifications & User Profile ── */}
@@ -70,24 +80,36 @@ export default function MyNavbar() {
           onClick={() => router.push("/settings")}
           className="flex items-center gap-3 cursor-pointer group"
         >
-          <Avatar className="h-11 w-11 rounded-xl shrink-0 overflow-hidden border border-neutral-300/50 shadow-sm">
-            <AvatarImage
-              src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&auto=format&fit=crop&q=80"
-              alt="Jane Cooper"
-              className="object-cover h-full w-full"
-            />
-            <AvatarFallback className="rounded-xl bg-[#B07D2B] text-white font-medium text-sm">
-              JC
-            </AvatarFallback>
-          </Avatar>
-          <div className="flex flex-col text-left">
-            <span className="text-[15px] font-medium text-[#1E1E1E] leading-tight group-hover:text-[#B07D2B] transition-colors">
-              Jane Cooper
-            </span>
-            <span className="text-[13px] text-[#71717A] leading-tight mt-0.5 font-normal">
-              Admin
-            </span>
-          </div>
+          {isLoading && !profile ? (
+            <>
+              <div className="h-11 w-11 rounded-xl bg-neutral-300/80 animate-pulse shrink-0" />
+              <div className="flex flex-col gap-1.5">
+                <div className="h-4 w-24 rounded bg-neutral-300/80 animate-pulse" />
+                <div className="h-3 w-14 rounded bg-neutral-300/70 animate-pulse" />
+              </div>
+            </>
+          ) : (
+            <>
+              <Avatar className="h-11 w-11 rounded-xl shrink-0 overflow-hidden border border-neutral-300/50 shadow-sm">
+                <AvatarImage
+                  src={profile?.image || undefined}
+                  alt={fullName}
+                  className="object-cover h-full w-full"
+                />
+                <AvatarFallback className="rounded-xl bg-[#B07D2B] text-white font-medium text-sm">
+                  {initials}
+                </AvatarFallback>
+              </Avatar>
+              <div className="flex flex-col text-left">
+                <span className="text-[15px] font-medium text-[#1E1E1E] leading-tight group-hover:text-[#B07D2B] transition-colors">
+                  {fullName}
+                </span>
+                <span className="text-[13px] text-[#71717A] leading-tight mt-0.5 font-normal">
+                  {roleLabel}
+                </span>
+              </div>
+            </>
+          )}
         </div>
       </div>
     </header>
