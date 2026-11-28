@@ -18,6 +18,7 @@ import { logout } from "@/features/auth/authSlice";
 import { cn } from "@/lib/utils";
 
 import {
+    Armchair,
     Briefcase,
     FileText,
     FolderTree,
@@ -70,6 +71,7 @@ const menuItems: MenuItem[] = [
     { name: "Professionals", path: "/professionals", icon: UserCheck, key: "professional" },
     { name: "Salons", path: "/salons", icon: Store, key: "salon" },
     { name: "Services", path: "/services", icon: Scissors, key: "services" },
+    { name: "Workspaces", path: "/workspaces", icon: Armchair },
     { name: "Workspace Bookings", path: "/workspace", icon: Briefcase },
     { name: "Categories", path: "/categories", icon: FolderTree, key: "category" },
     { name: "Transactions", path: "/transaction", icon: FileText, key: "revenue" },
