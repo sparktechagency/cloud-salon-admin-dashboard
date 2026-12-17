@@ -40,15 +40,12 @@ export function middleware(request: NextRequest) {
   if (token && token.trim() !== '') {
     const payload = decodeJwt(token);
     if (payload) {
-      if (payload.exp) {
-        // Expiration is in seconds, Date.now() is in milliseconds
-        isValidSession = payload.exp * 1000 > Date.now();
-      } else {
-        isValidSession = true;
-      }
+      const role = String(payload.role || '').toLowerCase();
+      const isAdminRole = role === 'admin' || role === 'super_admin';
+      const notExpired = payload.exp ? payload.exp * 1000 > Date.now() : true;
+      isValidSession = isAdminRole && notExpired;
     } else {
-      // Fallback for non-JWT string tokens
-      isValidSession = true;
+      isValidSession = false;
     }
   }
 

@@ -29,6 +29,15 @@ export const usersApi = baseApi.injectEndpoints({
             }),
             invalidatesTags: ["Users"],
         }),
+
+        // 3. Delete User
+        deleteUser: builder.mutation({
+            query: (userId) => ({
+                url: `/users/${userId}`,
+                method: "DELETE",
+            }),
+            invalidatesTags: ["Users"],
+        }),
     }),
 });
 
@@ -36,4 +45,5 @@ export const usersApi = baseApi.injectEndpoints({
 export const {
     useGetAllUsersQuery,
     useUpdateStatusMutation,
+    useDeleteUserMutation,
 } = usersApi;

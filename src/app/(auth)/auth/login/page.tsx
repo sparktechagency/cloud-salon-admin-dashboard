@@ -48,11 +48,17 @@ export default function LoginPage() {
 
     try {
       const res = await login({ email, password }).unwrap();
-      toast.success(res?.message || "User logged in successfully.");
-
       const accessToken = res?.data?.accessToken;
       const refreshToken = res?.data?.refreshToken;
       const user = res?.data;
+      const userRole = String(user?.role || "").toLowerCase();
+
+      if (userRole !== "admin" && userRole !== "super_admin") {
+        toast.error("Access denied. Only Admin or Super Admin accounts can log in.");
+        return;
+      }
+
+      toast.success(res?.message || "Admin logged in successfully.");
 
       if (accessToken) {
         dispatch(setCredentials({ token: accessToken, refreshToken, user }));

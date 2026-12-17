@@ -1,1 +1,1 @@
-export const baseURL = "https://api.thecloudsalon.com";
+export const baseURL = process.env.NEXT_PUBLIC_BASE_URL || "http://10.10.13.4:5012";

@@ -1,7 +1,7 @@
 "use client";
 
 import ModernDropdown from "@/components/ui/ModernDropdown";
-import { useUpdateStatusMutation } from "@/features/users/usersApi";
+import { useDeleteUserMutation, useUpdateStatusMutation } from "@/features/users/usersApi";
 import {
   AlertTriangle,
   Calendar,
@@ -14,6 +14,7 @@ import {
   Search,
   ShieldAlert,
   ShieldCheck,
+  Trash2,
   User as UserIcon,
   X,
   XCircle,
@@ -74,7 +75,9 @@ export default function UserTable({
   emptyText = "No users found matching criteria.",
 }: UserTableProps) {
   const [updateStatus, { isLoading: isUpdating }] = useUpdateStatusMutation();
+  const [deleteUser, { isLoading: isDeleting }] = useDeleteUserMutation();
   const [updatingId, setUpdatingId] = useState<string | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<ApiUser | null>(null);
 
   // View Details Modal State
   const [selectedUser, setSelectedUser] = useState<ApiUser | null>(null);
@@ -130,6 +133,27 @@ export default function UserTable({
       );
     } finally {
       setUpdatingId(null);
+    }
+  };
+
+  const handleConfirmDelete = async () => {
+    if (!deleteTarget) return;
+    try {
+      const res = await deleteUser(deleteTarget._id).unwrap();
+      toast.success(res?.message || "User deleted successfully");
+      if (selectedUser?._id === deleteTarget._id) {
+        setSelectedUser(null);
+      }
+      setDeleteTarget(null);
+    } catch (err: unknown) {
+      const apiErr = err as {
+        data?: { message?: string; errorMessages?: Array<{ message?: string }> };
+      };
+      toast.error(
+        apiErr?.data?.message ||
+          apiErr?.data?.errorMessages?.[0]?.message ||
+          "Failed to delete user"
+      );
     }
   };
 
@@ -327,6 +351,16 @@ export default function UserTable({
                             className="w-8 h-8 rounded-lg bg-neutral-100 hover:bg-[#F3F0EA] hover:text-[#AC6135] text-neutral-600 flex items-center justify-center transition-colors cursor-pointer"
                           >
                             <Eye className="w-4 h-4" />
+                          </button>
+
+                          {/* Delete User Button */}
+                          <button
+                            type="button"
+                            title="Delete user"
+                            onClick={() => setDeleteTarget(user)}
+                            className="w-8 h-8 rounded-lg bg-red-50 hover:bg-red-100 text-red-600 flex items-center justify-center transition-colors cursor-pointer"
+                          >
+                            <Trash2 className="w-4 h-4" />
                           </button>
 
                           {/* Status Toggle Switch with Confirmation Popup */}
@@ -636,6 +670,55 @@ export default function UserTable({
                   : confirmAction.nextStatus === "inactive"
                   ? "Yes, Block User"
                   : "Yes, Unblock User"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ── Delete User Confirmation Modal ── */}
+      {deleteTarget && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 animate-in fade-in duration-200">
+          <div className="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl space-y-4 animate-in zoom-in-95 duration-200">
+            <div className="flex items-start gap-3.5">
+              <div className="w-10 h-10 rounded-xl bg-red-50 text-red-600 flex items-center justify-center shrink-0">
+                <Trash2 className="w-5 h-5" />
+              </div>
+              <div>
+                <h3 className="text-lg font-serif italic text-[#1E1E1E] font-medium leading-tight">
+                  Delete User Account?
+                </h3>
+                <p className="text-xs text-neutral-500 mt-1">
+                  This action will soft-delete the user.
+                </p>
+              </div>
+            </div>
+
+            <p className="text-xs sm:text-sm text-neutral-600 leading-relaxed bg-[#FAF8F4] p-3.5 rounded-xl border border-black/5">
+              Are you sure you want to delete{" "}
+              <strong className="text-[#1E1E1E]">
+                {deleteTarget.firstName} {deleteTarget.lastName}
+              </strong>{" "}
+              ({deleteTarget.email})?
+            </p>
+
+            <div className="flex items-center justify-end gap-2.5 pt-2">
+              <button
+                type="button"
+                disabled={isDeleting}
+                onClick={() => setDeleteTarget(null)}
+                className="text-xs font-medium text-neutral-700 hover:text-neutral-900 px-4 py-2.5 rounded-xl border border-gray-200 hover:bg-neutral-50 transition-colors cursor-pointer disabled:opacity-50"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                disabled={isDeleting}
+                onClick={handleConfirmDelete}
+                className="text-xs sm:text-sm font-medium px-5 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white transition-all shadow-2xs cursor-pointer disabled:opacity-50 flex items-center gap-2"
+              >
+                {isDeleting && <Loader2 className="w-4 h-4 animate-spin text-white" />}
+                {isDeleting ? "Deleting..." : "Yes, Delete User"}
               </button>
             </div>
           </div>
