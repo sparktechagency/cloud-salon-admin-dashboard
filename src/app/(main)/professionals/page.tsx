@@ -50,6 +50,7 @@ export default function ProfessionalManagementPage() {
       <UserTable
         users={professionals}
         isLoading={isLoading}
+        showProfessionalDetails
         searchTerm={searchTerm}
         onSearchChange={(val) => {
           setSearchTerm(val);

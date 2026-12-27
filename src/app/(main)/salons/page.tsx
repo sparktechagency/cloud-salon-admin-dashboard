@@ -6,6 +6,7 @@ import {
   useGetAllSalonsQuery,
   useUpdateSalonStatusMutation,
 } from "@/features/salon/salonApi";
+import { CategoryRef, useCategoryNames } from "@/hooks/useCategoryNames";
 import {
   AlertTriangle,
   Calendar,
@@ -86,6 +87,11 @@ export interface ApiSalon {
   status: string;
   isDeleted?: boolean;
   isWishlist?: boolean;
+  categories?: CategoryRef[];
+  subCategories?: CategoryRef[];
+  category?: CategoryRef;
+  subCategory?: CategoryRef;
+  ownerProvidesServices?: boolean;
 }
 
 export default function AllSalonPage() {
@@ -112,6 +118,7 @@ export default function AllSalonPage() {
     status: statusFilter,
   });
 
+  const categoryNames = useCategoryNames("salon");
   const [updateSalonStatus] = useUpdateSalonStatusMutation();
 
   // Salons strictly from API response
@@ -277,6 +284,7 @@ export default function AllSalonPage() {
               <tr className="bg-[#F3F0EA] border-b border-black/5 text-neutral-600 text-[11px] font-semibold tracking-wider uppercase">
                 <th className="py-4 px-6">SALON</th>
                 <th className="py-4 px-6">ROLE / TYPE</th>
+                <th className="py-4 px-6">CATEGORIES</th>
                 <th className="py-4 px-6">UID</th>
                 <th className="py-4 px-6">OWNER</th>
                 <th className="py-4 px-6">JOINED DATE</th>
@@ -289,7 +297,7 @@ export default function AllSalonPage() {
             <tbody className="divide-y divide-black/5 text-sm text-[#1E1E1E] bg-white">
               {isLoading ? (
                 <tr>
-                  <td colSpan={7} className="py-12 text-center text-neutral-500">
+                  <td colSpan={8} className="py-12 text-center text-neutral-500">
                     <div className="flex items-center justify-center gap-2">
                       <Loader2 className="w-5 h-5 animate-spin text-[#A67528]" />
                       <span className="text-sm font-medium">Loading salons...</span>
@@ -298,7 +306,7 @@ export default function AllSalonPage() {
                 </tr>
               ) : displayedSalons.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="py-12 text-center text-neutral-500 text-sm font-medium">
+                  <td colSpan={8} className="py-12 text-center text-neutral-500 text-sm font-medium">
                     No salons found matching criteria.
                   </td>
                 </tr>
@@ -345,6 +353,11 @@ export default function AllSalonPage() {
                         <span className="inline-flex items-center gap-1.5 text-[#B07D2B] font-semibold text-xs">
                           <span className="text-[10px]">●</span> {salon.businessType || "Salon & Spa"}
                         </span>
+                      </td>
+
+                      {/* Categories Column */}
+                      <td className="py-4 px-6 text-xs text-neutral-600 max-w-[200px]">
+                        {categoryNames(salon.categories, salon.category).join(", ") || "Not set"}
                       </td>
 
                       {/* UID Column */}
@@ -530,6 +543,27 @@ export default function AllSalonPage() {
                 </div>
               )}
 
+              {/* Categories */}
+              <div className="bg-white p-4 rounded-xl border border-black/5 grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <p className="text-[11px] text-neutral-500 uppercase font-semibold">Categories</p>
+                  <p className="font-medium text-xs mt-1">
+                    {categoryNames(selectedSalon.categories, selectedSalon.category).join(", ") ||
+                      "Not set"}
+                  </p>
+                </div>
+                <div>
+                  <p className="text-[11px] text-neutral-500 uppercase font-semibold">
+                    Subcategories
+                  </p>
+                  <p className="font-medium text-xs mt-1">
+                    {categoryNames(selectedSalon.subCategories, selectedSalon.subCategory).join(
+                      ", "
+                    ) || "Not set"}
+                  </p>
+                </div>
+              </div>
+
               {/* Owner / Created By Details */}
               <div className="bg-white p-4 rounded-xl border border-black/5 space-y-2">
                 <p className="text-[11px] text-neutral-500 uppercase font-semibold">
@@ -566,6 +600,13 @@ export default function AllSalonPage() {
                     <p className="text-xs text-neutral-500">
                       {selectedSalon.createdBy?.email || "No email"}
                     </p>
+                    {selectedSalon.ownerProvidesServices !== undefined && (
+                      <p className="text-xs text-neutral-700 mt-0.5">
+                        {selectedSalon.ownerProvidesServices
+                          ? "Personally provides services"
+                          : "Does not personally provide services"}
+                      </p>
+                    )}
                   </div>
                 </div>
               </div>

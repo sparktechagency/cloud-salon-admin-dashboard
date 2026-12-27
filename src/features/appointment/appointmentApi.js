@@ -35,8 +35,17 @@ export const appointmentApi = baseApi.injectEndpoints({
       },
       providesTags: ["Appointments"],
     }),
+
+    // 2. Get Appointment Event History
+    getAppointmentEvents: builder.query({
+      query: (id) => ({
+        url: `/appointments/${id}/events`,
+        method: "GET",
+      }),
+      providesTags: ["Appointments"],
+    }),
   }),
 });
 
 // Export hooks
-export const { useGetAllAppointmentsQuery } = appointmentApi;
+export const { useGetAllAppointmentsQuery, useGetAppointmentEventsQuery } = appointmentApi;

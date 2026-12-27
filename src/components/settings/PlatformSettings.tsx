@@ -1,6 +1,7 @@
 "use client";
 
 import { useGetPlatfromQuery, useUpdatePlatfromMutation } from "@/features/platfrom/platfromApi";
+import { getApiErrorMessage } from "@/utils/apiError";
 import {
   CheckCircle2,
   DollarSign,
@@ -12,6 +13,7 @@ import {
   Phone,
   Save,
   Share2,
+  ShieldCheck,
   Smartphone,
 } from "lucide-react";
 import React, { useEffect, useRef, useState } from "react";
@@ -31,6 +33,7 @@ export default function PlatformSettings() {
   const [updatePlatform, { isLoading: isUpdating }] = useUpdatePlatfromMutation();
 
   const [formData, setFormData] = useState({
+    requireVerificationForRental: false,
     platformFeePercentage: {
       customer: 2.5,
       provider: 8.0,
@@ -99,6 +102,7 @@ export default function PlatformSettings() {
       setAddressInput(d.contactInfo?.address || "");
 
       setFormData({
+        requireVerificationForRental: Boolean(d.requireVerificationForRental),
         platformFeePercentage: {
           customer: d.platformFeePercentage?.customer ?? 0,
           provider: d.platformFeePercentage?.provider ?? 0,
@@ -288,11 +292,19 @@ export default function PlatformSettings() {
       return;
     }
 
+    // Sent only when changed, so other settings still save on a backend without this field
+    const verificationChanged =
+      formData.requireVerificationForRental !==
+      Boolean(response?.data?.requireVerificationForRental);
+
     const payload = {
       platformFeePercentage: {
         customer: Number(formData.platformFeePercentage.customer) || 0,
         provider: Number(formData.platformFeePercentage.provider) || 0,
       },
+      ...(verificationChanged
+        ? { requireVerificationForRental: formData.requireVerificationForRental }
+        : {}),
       contactInfo: {
         email: formData.contactInfo.email,
         phone: {
@@ -335,10 +347,7 @@ export default function PlatformSettings() {
       toast.success(res?.message || "Platform settings updated successfully!");
     } catch (err: unknown) {
       console.error("Platform update error:", err);
-      toast.error(
-        (err as { data?: { message?: string } })?.data?.message ||
-          "Failed to update platform settings."
-      );
+      toast.error(getApiErrorMessage(err, "Failed to update platform settings."));
     }
   };
 
@@ -475,7 +484,48 @@ export default function PlatformSettings() {
           </div>
         </div>
 
-        {/* ── 2. Contact Information ── */}
+        {/* ── 2. Workspace Rental Verification ── */}
+        <div className="bg-white rounded-2xl p-6 sm:p-8 border border-black/5 shadow-xs">
+          <div className="flex items-center justify-between gap-4">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-xl bg-[#F5EDE4] text-[#AC6135] flex items-center justify-center shrink-0">
+                <ShieldCheck className="w-5 h-5" />
+              </div>
+              <div>
+                <h2 className="text-xl sm:text-2xl font-serif italic text-[#1E1E1E] font-medium">
+                  Require Verification for Rentals
+                </h2>
+                <p className="text-xs text-neutral-500 mt-0.5">
+                  Only professionals with an approved license, ID and insurance can rent a
+                  workspace. Applies after you save.
+                </p>
+              </div>
+            </div>
+            <button
+              type="button"
+              role="switch"
+              aria-checked={formData.requireVerificationForRental}
+              aria-label="Require verification for rentals"
+              onClick={() =>
+                setFormData((prev) => ({
+                  ...prev,
+                  requireVerificationForRental: !prev.requireVerificationForRental,
+                }))
+              }
+              className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-[#A67528]/50 ${
+                formData.requireVerificationForRental ? "bg-[#2C7446]" : "bg-neutral-300"
+              }`}
+            >
+              <span
+                className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow-sm ring-0 transition duration-200 ease-in-out ${
+                  formData.requireVerificationForRental ? "translate-x-5" : "translate-x-0"
+                }`}
+              />
+            </button>
+          </div>
+        </div>
+
+        {/* ── 3. Contact Information ── */}
         <div className="bg-white rounded-2xl p-6 sm:p-8 border border-black/5 shadow-xs space-y-6">
           <div className="flex items-center gap-3 border-b border-black/5 pb-4">
             <div className="w-10 h-10 rounded-xl bg-[#F5EDE4] text-[#AC6135] flex items-center justify-center shrink-0">
@@ -645,7 +695,7 @@ export default function PlatformSettings() {
           </div>
         </div>
 
-        {/* ── 3. Mobile App Links ── */}
+        {/* ── 4. Mobile App Links ── */}
         <div className="bg-white rounded-2xl p-6 sm:p-8 border border-black/5 shadow-xs space-y-6">
           <div className="flex items-center gap-3 border-b border-black/5 pb-4">
             <div className="w-10 h-10 rounded-xl bg-[#F5EDE4] text-[#AC6135] flex items-center justify-center shrink-0">
@@ -700,7 +750,7 @@ export default function PlatformSettings() {
           </div>
         </div>
 
-        {/* ── 4. Social Media Links (Only Facebook, Instagram, Twitter / X, LinkedIn) ── */}
+        {/* ── 5. Social Media Links (Only Facebook, Instagram, Twitter / X, LinkedIn) ── */}
         <div className="bg-white rounded-2xl p-6 sm:p-8 border border-black/5 shadow-xs space-y-6">
           <div className="flex items-center gap-3 border-b border-black/5 pb-4">
             <div className="w-10 h-10 rounded-xl bg-[#F5EDE4] text-[#AC6135] flex items-center justify-center shrink-0">

@@ -2,6 +2,7 @@
 
 import ModernDropdown from "@/components/ui/ModernDropdown";
 import { useDeleteUserMutation, useUpdateStatusMutation } from "@/features/users/usersApi";
+import { CategoryRef, useCategoryNames } from "@/hooks/useCategoryNames";
 import {
   AlertTriangle,
   Calendar,
@@ -51,6 +52,22 @@ export type ApiUser = {
   dateOfBirth?: string;
   isEmailVerified?: boolean;
   isPhoneVerified?: boolean;
+  accountType?: string;
+  roleRef?: {
+    professionalType?: string;
+    categories?: CategoryRef[];
+    subCategories?: CategoryRef[];
+    category?: CategoryRef;
+    subCategory?: CategoryRef;
+  } | null;
+};
+
+const PROFESSIONAL_TYPE_LABELS: Record<string, string> = {
+  independent_professional: "Independent Professional",
+  salon_professional: "Salon Professional",
+  salon_owner: "Salon Owner",
+  independent: "Independent Professional",
+  salon_affiliated: "Salon Professional",
 };
 
 interface UserTableProps {
@@ -62,6 +79,8 @@ interface UserTableProps {
   onStatusFilterChange: (value: string) => void;
   searchPlaceholder?: string;
   emptyText?: string;
+  /** Adds the professional type and categories. */
+  showProfessionalDetails?: boolean;
 }
 
 export default function UserTable({
@@ -73,7 +92,10 @@ export default function UserTable({
   onStatusFilterChange,
   searchPlaceholder = "Search by name or email...",
   emptyText = "No users found matching criteria.",
+  showProfessionalDetails = false,
 }: UserTableProps) {
+  const categoryNames = useCategoryNames("professional", !showProfessionalDetails);
+  const columnCount = showProfessionalDetails ? 7 : 6;
   const [updateStatus, { isLoading: isUpdating }] = useUpdateStatusMutation();
   const [deleteUser, { isLoading: isDeleting }] = useDeleteUserMutation();
   const [updatingId, setUpdatingId] = useState<string | null>(null);
@@ -158,6 +180,19 @@ export default function UserTable({
   };
 
   const getRoleBadge = (user: ApiUser) => {
+    const professionalLabel = showProfessionalDetails
+      ? PROFESSIONAL_TYPE_LABELS[user.accountType || ""] ||
+        (user.isSalonOwner
+          ? undefined
+          : PROFESSIONAL_TYPE_LABELS[user.roleRef?.professionalType || ""])
+      : undefined;
+    if (professionalLabel) {
+      return (
+        <span className="inline-flex items-center gap-1.5 text-[#B07D2B] font-semibold text-xs">
+          <span className="text-[10px]">●</span> {professionalLabel}
+        </span>
+      );
+    }
     if (user.isSalonOwner) {
       return (
         <span className="inline-flex items-center gap-1.5 text-[#B07D2B] font-semibold text-xs">
@@ -244,6 +279,7 @@ export default function UserTable({
               <tr className="bg-[#F3F0EA] border-b border-black/5 text-neutral-600 text-[11px] font-semibold tracking-wider uppercase">
                 <th className="py-4 px-6">USER</th>
                 <th className="py-4 px-6">ROLE / TYPE</th>
+                {showProfessionalDetails && <th className="py-4 px-6">CATEGORIES</th>}
                 <th className="py-4 px-6">UID</th>
                 <th className="py-4 px-6">JOINED DATE</th>
                 <th className="py-4 px-6 text-center">STATUS</th>
@@ -255,7 +291,7 @@ export default function UserTable({
             <tbody className="divide-y divide-black/5 text-sm text-[#1E1E1E] bg-white">
               {isLoading ? (
                 <tr>
-                  <td colSpan={6} className="py-12 text-center text-neutral-500">
+                  <td colSpan={columnCount} className="py-12 text-center text-neutral-500">
                     <div className="flex items-center justify-center gap-2">
                       <Loader2 className="w-5 h-5 animate-spin text-[#A67528]" />
                       <span className="text-sm font-medium">Loading users...</span>
@@ -264,7 +300,7 @@ export default function UserTable({
                 </tr>
               ) : filteredUsers.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="py-12 text-center text-neutral-500 text-sm font-medium">
+                  <td colSpan={columnCount} className="py-12 text-center text-neutral-500 text-sm font-medium">
                     {emptyText}
                   </td>
                 </tr>
@@ -316,6 +352,15 @@ export default function UserTable({
                       <td className="py-4 px-6 font-medium text-xs">
                         {getRoleBadge(user)}
                       </td>
+
+                      {/* Categories Column */}
+                      {showProfessionalDetails && (
+                        <td className="py-4 px-6 text-xs text-neutral-600 max-w-[200px]">
+                          {categoryNames(user.roleRef?.categories, user.roleRef?.category).join(
+                            ", "
+                          ) || "Not set"}
+                        </td>
+                      )}
 
                       {/* UID Column */}
                       <td className="py-4 px-6 font-medium text-xs text-neutral-600">
@@ -490,6 +535,34 @@ export default function UserTable({
                   </p>
                 </div>
               </div>
+
+              {/* Professional Categories Card */}
+              {showProfessionalDetails && (
+                <div className="bg-[#F3F0EA] p-4 rounded-xl border border-black/5 grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <p className="text-[11px] text-neutral-500 uppercase font-semibold">
+                      Categories
+                    </p>
+                    <p className="font-medium text-xs mt-1">
+                      {categoryNames(
+                        selectedUser.roleRef?.categories,
+                        selectedUser.roleRef?.category
+                      ).join(", ") || "Not set"}
+                    </p>
+                  </div>
+                  <div>
+                    <p className="text-[11px] text-neutral-500 uppercase font-semibold">
+                      Subcategories
+                    </p>
+                    <p className="font-medium text-xs mt-1">
+                      {categoryNames(
+                        selectedUser.roleRef?.subCategories,
+                        selectedUser.roleRef?.subCategory
+                      ).join(", ") || "Not set"}
+                    </p>
+                  </div>
+                </div>
+              )}
 
               {/* Contact Information Card */}
               <div className="bg-[#F3F0EA] p-4 rounded-xl border border-black/5 space-y-3">

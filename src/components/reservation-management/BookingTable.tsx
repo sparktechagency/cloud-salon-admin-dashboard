@@ -1,6 +1,17 @@
 "use client";
 
-import { Check, ChevronDown, Filter, Loader2, RotateCcw, Search, User as UserIcon } from "lucide-react";
+import EventHistory from "@/components/history/EventHistory";
+import {
+  Check,
+  ChevronDown,
+  Filter,
+  History,
+  Loader2,
+  RotateCcw,
+  Search,
+  User as UserIcon,
+  X,
+} from "lucide-react";
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 
@@ -139,6 +150,8 @@ export default function BookingTable({
   onPaymentStatusChange,
   onResetFilters,
 }: BookingTableProps) {
+  const [historyTarget, setHistoryTarget] = useState<ApiAppointment | null>(null);
+
   const getStatusBadge = (status?: string) => {
     const s = (status || "pending").toLowerCase();
     switch (s) {
@@ -263,7 +276,8 @@ export default function BookingTable({
                 <th className="py-4 px-6">DURATION</th>
                 <th className="py-4 px-6">PRICING</th>
                 <th className="py-4 px-6 text-center">PAYMENT</th>
-                <th className="py-4 px-6 text-right">STATUS</th>
+                <th className="py-4 px-6 text-center">STATUS</th>
+                <th className="py-4 px-6 text-right">HISTORY</th>
               </tr>
             </thead>
 
@@ -271,7 +285,7 @@ export default function BookingTable({
             <tbody className="bg-white text-sm text-[#1E1E1E]">
               {isLoading ? (
                 <tr>
-                  <td colSpan={7} className="py-12 text-center text-neutral-500">
+                  <td colSpan={8} className="py-12 text-center text-neutral-500">
                     <div className="flex items-center justify-center gap-2">
                       <Loader2 className="w-5 h-5 animate-spin text-[#A67528]" />
                       <span className="text-sm font-medium">Loading appointments...</span>
@@ -280,7 +294,7 @@ export default function BookingTable({
                 </tr>
               ) : appointments.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="py-12 text-center text-neutral-500 text-sm font-medium">
+                  <td colSpan={8} className="py-12 text-center text-neutral-500 text-sm font-medium">
                     No appointments found matching criteria.
                   </td>
                 </tr>
@@ -367,8 +381,20 @@ export default function BookingTable({
                       </td>
 
                       {/* Appointment Status Column */}
-                      <td className="py-4 px-6 text-right whitespace-nowrap">
+                      <td className="py-4 px-6 text-center whitespace-nowrap">
                         {getStatusBadge(apt.status)}
+                      </td>
+
+                      {/* History Column */}
+                      <td className="py-4 px-6 text-right">
+                        <button
+                          type="button"
+                          onClick={() => setHistoryTarget(apt)}
+                          title="View event history"
+                          className="w-7 h-7 rounded-lg bg-neutral-100 hover:bg-neutral-200 inline-flex items-center justify-center text-neutral-600 hover:text-neutral-900 transition-colors cursor-pointer"
+                        >
+                          <History className="w-3.5 h-3.5" />
+                        </button>
                       </td>
                     </tr>
                   );
@@ -378,6 +404,38 @@ export default function BookingTable({
           </table>
         </div>
       </div>
+
+      {/* Event History Modal */}
+      {historyTarget && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
+          <div className="bg-[#FFFDF9] rounded-2xl w-full max-w-lg shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-200 max-h-[90vh] flex flex-col">
+            <div className="bg-[#161618] text-white p-6 flex items-center justify-between shrink-0">
+              <div>
+                <h3 className="text-lg font-serif font-medium">
+                  {[historyTarget.customer?.firstName, historyTarget.customer?.lastName]
+                    .filter(Boolean)
+                    .join(" ") || "Customer"}
+                </h3>
+                <p className="text-xs text-neutral-400 mt-0.5">
+                  {historyTarget.uid ? `${historyTarget.uid} · ` : ""}
+                  {formatDate(historyTarget.scheduledAt)}
+                </p>
+              </div>
+              <button
+                type="button"
+                aria-label="Close"
+                onClick={() => setHistoryTarget(null)}
+                className="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center text-white transition-colors cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <div className="p-6 overflow-y-auto">
+              <EventHistory kind="appointment" id={historyTarget._id} />
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

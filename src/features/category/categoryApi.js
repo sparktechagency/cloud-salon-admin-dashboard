@@ -21,11 +21,29 @@ export const categoryApi = baseApi.injectEndpoints({
           params: {
             page: params.page || 1,
             limit: params.limit || 10,
-            ...(params.searchTerm ? { searchTerm: params.searchTerm, search: params.searchTerm } : {}),
+            ...(params.status ? { status: params.status } : {}),
+            ...(params.entityType ? { entityType: params.entityType } : {}),
+            ...(params.parentCategory ? { parentCategory: params.parentCategory } : {}),
+            ...(params.searchTerm ? { searchTerm: params.searchTerm } : {}),
           },
         };
       },
       providesTags: ["category"],
+    }),
+
+    reviewCategory: builder.mutation({
+      query: ({ id, action, rejectionReason, clarificationNote }) => {
+        return {
+          url: `/categories/${id}/review`,
+          method: "PATCH",
+          body: {
+            action,
+            ...(rejectionReason ? { rejectionReason } : {}),
+            ...(clarificationNote ? { clarificationNote } : {}),
+          },
+        };
+      },
+      invalidatesTags: ["category"],
     }),
 
     updateCategory: builder.mutation({
@@ -56,4 +74,5 @@ export const {
   useGetAllCategoriesQuery,
   useUpdateCategoryMutation,
   useDeleteCategoryMutation,
+  useReviewCategoryMutation,
 } = categoryApi;

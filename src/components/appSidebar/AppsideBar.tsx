@@ -19,6 +19,8 @@ import { cn } from "@/lib/utils";
 
 import {
     Armchair,
+    BadgeCheck,
+    Baby,
     Briefcase,
     FileText,
     FolderTree,
@@ -74,6 +76,8 @@ const menuItems: MenuItem[] = [
     { name: "Workspaces", path: "/workspaces", icon: Armchair },
     { name: "Workspace Bookings", path: "/workspace", icon: Briefcase },
     { name: "Categories", path: "/categories", icon: FolderTree, key: "category" },
+    { name: "Age Groups", path: "/age-groups", icon: Baby },
+    { name: "Verifications", path: "/verifications", icon: BadgeCheck },
     { name: "Transactions", path: "/transaction", icon: FileText, key: "revenue" },
     { name: "Disclaimer", path: "/disclaimer", icon: ShieldCheck, key: "disclaimer" },
     { name: "FAQ", path: "/faq", icon: HelpCircle, key: "faq" },

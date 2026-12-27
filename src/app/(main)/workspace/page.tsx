@@ -1,5 +1,6 @@
 "use client";
 
+import EventHistory from "@/components/history/EventHistory";
 import ModernDropdown from "@/components/ui/ModernDropdown";
 import UserPagination from "@/components/user-management/UserPagination";
 import { useGetAllWorkSpaceQuery } from "@/features/workspace/workspaceApi";
@@ -652,6 +653,8 @@ export default function WorkspacePage() {
                   </div>
                 </div>
               </div>
+
+              <EventHistory kind="rental" id={selectedRental._id} />
             </div>
 
             {/* Modal Footer */}

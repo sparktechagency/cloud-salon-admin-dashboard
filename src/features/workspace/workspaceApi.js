@@ -19,10 +19,19 @@ export const workspaceApi = baseApi.injectEndpoints({
             },
             providesTags: ["workspace"],
         }),
+
+        getWorkspaceRentalEvents: builder.query({
+            query: (id) => ({
+                url: `/chair-rentals/${id}/events`,
+                method: "GET",
+            }),
+            providesTags: ["workspace"],
+        }),
     }),
 });
 
 export const {
-    useGetAllWorkSpaceQuery
+    useGetAllWorkSpaceQuery,
+    useGetWorkspaceRentalEventsQuery,
 } = workspaceApi;
 
